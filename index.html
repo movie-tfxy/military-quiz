@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>军事理论在线答题</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Microsoft YaHei', sans-serif; background:#f0f4f0; color:#333; }
+.header { background:#1B5E20; color:#fff; padding:20px; text-align:center; }
+.header h1 { font-size:22px; }
+.header p { font-size:14px; opacity:.85; margin-top:6px; }
+.container { max-width:640px; margin:0 auto; padding:16px; }
+.card { background:#fff; border-radius:12px; padding:20px; margin-bottom:16px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+.start-btn { display:block; width:100%; padding:16px; background:#2E7D32; color:#fff; border:none; border-radius:10px; font-size:18px; cursor:pointer; }
+.start-btn:hover { background:#1B5E20; }
+.q-title { font-size:16px; font-weight:bold; margin-bottom:12px; }
+.q-num { color:#2E7D32; font-weight:bold; }
+.option { display:block; padding:12px; margin:8px 0; border:2px solid #ddd; border-radius:8px; cursor:pointer; font-size:15px; transition:.2s; }
+.option:hover { border-color:#2E7D32; background:#f0f7f0; }
+.option.selected { border-color:#2E7D32; background:#e0f0e0; }
+.option.correct { border-color:#2E7D32; background:#d4f0d4; }
+.option.wrong { border-color:#c62828; background:#fde0e0; }
+.submit-btn { display:block; width:100%; padding:16px; background:#1565C0; color:#fff; border:none; border-radius:10px; font-size:18px; cursor:pointer; margin-top:8px; }
+.submit-btn:hover { background:#0D47A1; }
+.score-box { text-align:center; padding:24px; }
+.score-num { font-size:48px; font-weight:bold; color:#1B5E20; }
+.result-item { padding:12px; border-bottom:1px solid #eee; }
+.result-q { font-weight:bold; margin-bottom:6px; }
+.result-ans { font-size:14px; color:#2E7D32; }
+.result-exp { font-size:13px; color:#666; margin-top:4px; }
+.back-btn { display:block; width:100%; padding:14px; background:#757575; color:#fff; border:none; border-radius:10px; font-size:16px; cursor:pointer; margin-top:16px; }
+.hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>军事理论在线答题</h1>
+  <p>随机抽取10题 · 提交后查看成绩与答案解析</p>
+</div>
+<div class="container">
+  <!-- 开始页 -->
+  <div id="startPage" class="card">
+    <p style="text-align:center; margin-bottom:16px;">题库共 100 题，每次随机抽取 <b>10</b> 题作答。</p>
+    <button class="start-btn" onclick="startQuiz()">开始答题</button>
+  </div>
+
+  <!-- 答题页 -->
+  <div id="quizPage" class="hidden">
+    <div id="questions"></div>
+    <button class="submit-btn" onclick="submitQuiz()">提交答卷</button>
+  </div>
+
+  <!-- 结果页 -->
+  <div id="resultPage" class="hidden">
+    <div class="card score-box">
+      <p>你的成绩</p>
+      <div class="score-num" id="scoreNum">0</div>
+      <p id="scoreText"></p>
+    </div>
+    <div class="card" id="resultList"></div>
+    <button class="back-btn" onclick="location.reload()">重新答题</button>
+  </div>
+</div>
+
+<script>
+var QUESTIONS = [{"q": "国防的根本职能是（　）", "options": ["保卫国家主权和领土完整", "维护世界和平", "发展国民经济", "促进社会进步"], "answer": 0, "explain": "国防的根本职能是保卫国家的主权、统一、领土完整和安全。"}, {"q": "我国的国防类型属于（　）", "options": ["扩张型", "自卫型", "联盟型", "中立型"], "answer": 1, "explain": "我国奉行积极防御的国防政策，属于自卫型国防。"}, {"q": "《中华人民共和国国防法》规定，中华人民共和国的武装力量属于（　）", "options": ["中国共产党", "人民", "国家", "中央军委"], "answer": 1, "explain": "《国防法》规定，中华人民共和国的武装力量属于人民。"}, {"q": "国防教育的主体是（　）", "options": ["军队", "学生", "全体公民", "政府"], "answer": 2, "explain": "国防教育是全民性的教育，主体是全体公民。"}, {"q": "我国全民国防教育日是每年的（　）", "options": ["9月18日", "9月的第三个星期六", "10月1日", "8月1日"], "answer": 1, "explain": "每年9月的第三个星期六为全民国防教育日。"}, {"q": "中国人民解放军建军节是（　）", "options": ["8月1日", "7月1日", "10月1日", "5月4日"], "answer": 0, "explain": "1927年8月1日南昌起义，标志着人民军队诞生，8月1日为建军节。"}, {"q": "我国陆地国土面积约为（　）万平方千米", "options": ["860", "960", "1060", "760"], "answer": 1, "explain": "我国陆地国土面积约960万平方千米。"}, {"q": "我国的海岸线总长度约为（　）千米", "options": ["1.8万", "2.2万", "3.2万", "1.2万"], "answer": 0, "explain": "我国大陆海岸线约1.8万千米。"}, {"q": "国防建设的核心是（　）", "options": ["经济建设", "科技强军", "军队现代化建设", "政治建设"], "answer": 2, "explain": "国防建设的核心是军队现代化建设。"}, {"q": "我国实行（　）的国防政策", "options": ["积极防御", "扩张", "结盟", "中立"], "answer": 0, "explain": "我国始终坚持积极防御的国防政策。"}, {"q": "《中华人民共和国兵役法》规定，我国实行（　）兵役制度", "options": ["义务兵役制", "志愿兵役制", "义务兵与志愿兵相结合", "雇佣兵制"], "answer": 2, "explain": "我国实行义务兵与志愿兵相结合、民兵与预备役相结合的兵役制度。"}, {"q": "公民履行兵役义务的形式不包括（　）", "options": ["服现役", "服预备役", "参加民兵组织", "缴纳兵役税"], "answer": 3, "explain": "我国兵役义务形式包括服现役、服预备役、参加民兵组织等，不包括缴纳兵役税。"}, {"q": "现代国防教育的目的不包括（　）", "options": ["增强国防观念", "掌握国防知识", "提高国防技能", "追求个人利益"], "answer": 3, "explain": "国防教育旨在增强国防观念、掌握国防知识、弘扬爱国主义精神。"}, {"q": "我国第一颗原子弹爆炸成功的时间是（　）", "options": ["1964年", "1960年", "1970年", "1958年"], "answer": 0, "explain": "1964年10月16日，我国第一颗原子弹爆炸成功。"}, {"q": "我国第一颗人造地球卫星是（　）", "options": ["东方红一号", "神舟一号", "风云一号", "长征一号"], "answer": 0, "explain": "1970年4月24日，我国成功发射第一颗人造地球卫星东方红一号。"}, {"q": "国防动员按照动员规模可分为（　）", "options": ["总动员和局部动员", "战争动员和平时动员", "人力动员和物力动员", "战略动员和战术动员"], "answer": 0, "explain": "国防动员按规模分为总动员和局部动员。"}, {"q": "我国的国家安全观是（　）", "options": ["传统安全观", "总体国家安全观", "片面安全观", "单一安全观"], "answer": 1, "explain": "我国坚持总体国家安全观，统筹发展和安全。"}, {"q": "国防经济的基础是（　）", "options": ["工业", "农业", "国民经济", "科技"], "answer": 2, "explain": "国民经济是国防经济的基础。"}, {"q": "我国领海宽度为（　）海里", "options": ["3", "12", "24", "200"], "answer": 1, "explain": "我国领海宽度为12海里。"}, {"q": "《中华人民共和国国防教育法》颁布于（　）年", "options": ["1997", "2001", "2005", "2010"], "answer": 1, "explain": "《国防教育法》于2001年4月28日颁布施行。"}, {"q": "毛泽东军事思想的核心是（　）", "options": ["游击战", "人民战争", "阵地战", "运动战"], "answer": 1, "explain": "人民战争思想是毛泽东军事思想的核心。"}, {"q": "毛泽东提出的著名的十大军事原则是在（　）时期形成的", "options": ["土地革命战争", "抗日战争", "解放战争", "抗美援朝"], "answer": 2, "explain": "十大军事原则在解放战争时期提出。"}, {"q": "习近平强军思想强调的强军目标是（　）", "options": ["听党指挥、能打胜仗、作风优良", "机械化、信息化、智能化", "政治建军、改革强军、科技兴军", "练兵备战、依法治军"], "answer": 0, "explain": "党在新时代的强军目标是建设一支听党指挥、能打胜仗、作风优良的人民军队。"}, {"q": "新时代我军建设的战略方针是（　）", "options": ["积极防御", "进攻为主", "先发制人", "消极防御"], "answer": 0, "explain": "新时代我军坚持积极防御的战略方针。"}, {"q": "党对军队的绝对领导是我军的（　）", "options": ["根本原则", "一般要求", "临时措施", "可选方针"], "answer": 0, "explain": "党对军队的绝对领导是我军的根本原则和最大优势。"}, {"q": "邓小平新时期军队建设思想强调军队要（　）", "options": ["现代化、正规化、革命化", "机械化、信息化", "小型化、专业化", "合成化、数字化"], "answer": 0, "explain": "邓小平提出建设现代化、正规化、革命化的军队。"}, {"q": "江泽民国防和军队建设思想提出军队建设要（　）", "options": ["打得赢、不变质", "听指挥、打胜仗", "机械化、信息化", "革命化、现代化"], "answer": 0, "explain": "江泽民提出军队要做到打得赢、不变质。"}, {"q": "胡锦涛提出的新世纪新阶段军队历史使命不包括（　）", "options": ["为党巩固执政地位提供重要力量保证", "为维护国家发展的重要战略机遇期提供坚强安全保障", "为维护世界和平与促进共同发展发挥重要作用", "为个人发展提供保障"], "answer": 3, "explain": "胡锦涛提出军队三个历史使命，不包括为个人发展提供保障。"}, {"q": "军事思想是关于战争和军队的（　）", "options": ["理性认识", "感性认识", "实践经验", "历史记载"], "answer": 0, "explain": "军事思想是关于战争、军队和国防的理性认识。"}, {"q": "中国古代军事思想的代表作是（　）", "options": ["《孙子兵法》", "《论语》", "《道德经》", "《孟子》"], "answer": 0, "explain": "《孙子兵法》是中国古代军事思想的代表作。"}, {"q": "《孙子兵法》的作者是（　）", "options": ["孙武", "孙膑", "吴起", "韩信"], "answer": 0, "explain": "《孙子兵法》作者为春秋时期的孙武。"}, {"q": "《孙子兵法》中'知己知彼，百战不殆'体现了（　）思想", "options": ["辩证唯物", "唯心主义", "形而上学", "机械论"], "answer": 0, "explain": "'知己知彼，百战不殆'体现了朴素的辩证唯物主义思想。"}, {"q": "克劳塞维茨的军事名著是（　）", "options": ["《战争论》", "《战略论》", "《制胜的科学》", "《海权论》"], "answer": 0, "explain": "克劳塞维茨著有《战争论》。"}, {"q": "马汉的军事理论代表作是（　）", "options": ["《海权对历史的影响》", "《战争论》", "《制空权》", "《战略论》"], "answer": 0, "explain": "马汉提出海权论，代表作是《海权对历史的影响》。"}, {"q": "杜黑的军事理论代表作是（　）", "options": ["《制空权》", "《战争论》", "《海权论》", "《论持久战》"], "answer": 0, "explain": "杜黑提出制空权理论，代表作是《制空权》。"}, {"q": "毛泽东的《论持久战》发表于（　）年", "options": ["1938", "1940", "1935", "1945"], "answer": 0, "explain": "《论持久战》发表于1938年。"}, {"q": "人民战争的战略战术核心是（　）", "options": ["诱敌深入", "集中优势兵力，各个歼灭敌人", "围点打援", "声东击西"], "answer": 1, "explain": "集中优势兵力，各个歼灭敌人是人民战争战略战术的核心。"}, {"q": "习近平强军思想明确，要全面推进（　）", "options": ["政治建军、改革强军、科技强军、人才强军、依法治军", "机械化、信息化、智能化", "陆海空天电一体化", "联合作战、全域作战"], "answer": 0, "explain": "习近平强军思想强调全面推进政治建军、改革强军、科技强军、人才强军、依法治军。"}, {"q": "党在新时代的强军目标中，'能打胜仗'是（　）", "options": ["灵魂", "核心", "保证", "基础"], "answer": 1, "explain": "强军目标中，听党指挥是灵魂，能打胜仗是核心，作风优良是保证。"}, {"q": "我军始终坚持的建军原则是（　）", "options": ["党指挥枪", "枪指挥党", "军民融合", "平战结合"], "answer": 0, "explain": "我军始终坚持党指挥枪的原则。"}, {"q": "总体国家安全观以（　）为宗旨", "options": ["人民安全", "政治安全", "经济安全", "军事安全"], "answer": 0, "explain": "总体国家安全观以人民安全为宗旨。"}, {"q": "总体国家安全观以（　）为根本", "options": ["政治安全", "经济安全", "军事安全", "网络安全"], "answer": 0, "explain": "总体国家安全观以政治安全为根本。"}, {"q": "我国周边安全环境总体上呈现（　）态势", "options": ["总体稳定、局部紧张", "全面紧张", "全面缓和", "动荡不安"], "answer": 0, "explain": "我国周边安全环境总体稳定，但局部存在紧张因素。"}, {"q": "当今世界格局的发展趋势是（　）", "options": ["多极化", "单极化", "两极格局", "无序化"], "answer": 0, "explain": "当今世界格局正向多极化方向发展。"}, {"q": "我国面临的非传统安全威胁不包括（　）", "options": ["恐怖主义", "网络安全", "气候变化", "领土争端"], "answer": 3, "explain": "领土争端属于传统安全威胁，不属于非传统安全威胁。"}, {"q": "新形势下我国国家安全的内涵和外延比历史上任何时候都要（　）", "options": ["丰富", "狭窄", "简单", "单一"], "answer": 0, "explain": "新形势下国家安全内涵和外延更加丰富，时空领域更加宽广。"}, {"q": "我国坚持的核战略是（　）", "options": ["不首先使用核武器", "首先使用核武器", "核威慑优先", "核打击优先"], "answer": 0, "explain": "我国始终奉行不首先使用核武器的政策。"}, {"q": "我国解决台湾问题的基本方针是（　）", "options": ["和平统一、一国两制", "武力统一", "维持现状", "联邦制"], "answer": 0, "explain": "我国坚持和平统一、一国两制的方针解决台湾问题。"}, {"q": "我国倡导的新型国际关系是（　）", "options": ["相互尊重、公平正义、合作共赢", "霸权主义、强权政治", "结盟对抗", "零和博弈"], "answer": 0, "explain": "我国倡导相互尊重、公平正义、合作共赢的新型国际关系。"}, {"q": "我国周边外交的基本方针是（　）", "options": ["亲诚惠容", "远交近攻", "结盟对抗", "以邻为壑"], "answer": 0, "explain": "我国坚持亲诚惠容的周边外交理念。"}, {"q": "我国海洋权益面临的主要挑战不包括（　）", "options": ["岛屿主权争端", "海洋划界争议", "海洋资源争夺", "内陆河航运"], "answer": 3, "explain": "内陆河航运不属于海洋权益面临的挑战。"}, {"q": "我国国防和军队改革的总体目标是（　）", "options": ["实现国防和军队现代化", "裁减军队员额", "精简机构", "增加军费"], "answer": 0, "explain": "国防和军队改革的目标是实现国防和军队现代化。"}, {"q": "军民融合发展战略是（　）", "options": ["国家战略", "部门政策", "地方措施", "临时安排"], "answer": 0, "explain": "军民融合发展上升为国家战略。"}, {"q": "我国维护国家安全的根本保证是（　）", "options": ["党的领导", "经济发展", "军事强大", "科技进步"], "answer": 0, "explain": "党的领导是维护国家安全的根本保证。"}, {"q": "当前国际竞争的实质是以（　）为基础的综合国力较量", "options": ["经济和科技", "军事", "人口", "资源"], "answer": 0, "explain": "当前国际竞争实质是以经济和科技实力为基础的综合国力的较量。"}, {"q": "我国坚持的和平发展道路是（　）", "options": ["互利共赢", "独善其身", "封闭保守", "零和博弈"], "answer": 0, "explain": "我国坚持互利共赢的和平发展道路。"}, {"q": "国家安全的支柱是（　）", "options": ["经济安全、政治安全、文化安全", "军事安全、经济安全、政治安全", "网络安全、信息安全、生物安全", "粮食安全、能源安全、金融安全"], "answer": 0, "explain": "经济、政治、文化安全是国家安全的支柱。"}, {"q": "我国周边安全环境中，最突出的不稳定因素是（　）", "options": ["大国博弈", "恐怖主义", "民族分裂势力", "自然灾害"], "answer": 0, "explain": "大国博弈是我国周边安全环境中最突出的不稳定因素。"}, {"q": "我国坚持的国防政策是（　）", "options": ["防御性国防政策", "进攻性国防政策", "扩张性国防政策", "结盟性国防政策"], "answer": 0, "explain": "我国坚持防御性国防政策。"}, {"q": "总体国家安全观强调要统筹（　）", "options": ["发展和安全", "经济和军事", "国内和国际", "传统和非传统安全"], "answer": 0, "explain": "总体国家安全观强调统筹发展和安全。"}, {"q": "军事高技术主要包括（　）", "options": ["信息技术、航天技术、新材料技术等", "农业技术", "轻工业技术", "纺织技术"], "answer": 0, "explain": "军事高技术包括信息技术、航天技术、新材料技术、新能源技术等。"}, {"q": "精确制导武器的核心是（　）", "options": ["制导系统", "战斗部", "发动机", "弹体"], "answer": 0, "explain": "制导系统是精确制导武器的核心。"}, {"q": "侦察监视技术中，分辨率最高的通常是（　）", "options": ["光学侦察", "雷达侦察", "电子侦察", "声学侦察"], "answer": 0, "explain": "光学侦察分辨率通常较高。"}, {"q": "隐身技术主要用于对付（　）", "options": ["雷达探测", "光学探测", "声学探测", "红外探测"], "answer": 0, "explain": "隐身技术主要用于降低雷达反射截面，对付雷达探测。"}, {"q": "电子战的核心是夺取（　）", "options": ["电磁频谱控制权", "制空权", "制海权", "制陆权"], "answer": 0, "explain": "电子战的核心是夺取电磁频谱的控制权。"}, {"q": "信息化武器装备的灵魂是（　）", "options": ["信息技术", "机械技术", "化学技术", "生物技术"], "answer": 0, "explain": "信息技术是信息化武器装备的灵魂。"}, {"q": "航天技术在军事上的应用不包括（　）", "options": ["气象预报", "卫星侦察", "导航定位", "民用物流"], "answer": 3, "explain": "民用物流不属于航天技术的军事应用。"}, {"q": "无人机在现代战争中主要承担（　）任务", "options": ["侦察、打击、电子干扰", "后勤运输", "医疗救护", "工程建设"], "answer": 0, "explain": "无人机主要承担侦察、打击、电子干扰等任务。"}, {"q": "激光武器的优点是（　）", "options": ["速度快、精度高", "威力大、射程远", "成本低、易制造", "不受天气影响"], "answer": 0, "explain": "激光武器具有速度快、精度高、抗干扰能力强等优点。"}, {"q": "军事高技术的发展趋势是（　）", "options": ["智能化、信息化、无人化", "机械化、自动化", "手工化、简单化", "标准化、通用化"], "answer": 0, "explain": "军事高技术正向智能化、信息化、无人化方向发展。"}, {"q": "指挥信息系统被称为军队的（　）", "options": ["神经中枢", "四肢", "眼睛", "耳朵"], "answer": 0, "explain": "指挥信息系统被誉为军队的'神经中枢'。"}, {"q": "新概念武器不包括（　）", "options": ["动能武器", "定向能武器", "传统火炮", "基因武器"], "answer": 2, "explain": "传统火炮不属于新概念武器。"}, {"q": "军用卫星中，用于侦察敌方目标的是（　）", "options": ["侦察卫星", "通信卫星", "导航卫星", "气象卫星"], "answer": 0, "explain": "侦察卫星用于获取敌方情报。"}, {"q": "精确制导武器的命中概率通常可达（　）以上", "options": ["50%", "60%", "80%", "30%"], "answer": 2, "explain": "精确制导武器命中概率通常达80%以上。"}, {"q": "军事高技术的先导是（　）", "options": ["信息技术", "生物技术", "纳米技术", "材料技术"], "answer": 0, "explain": "信息技术是军事高技术的先导。"}, {"q": "电子对抗主要包括（　）", "options": ["电子侦察、电子进攻、电子防御", "火力打击、机动突击", "防空反导", "登陆作战"], "answer": 0, "explain": "电子对抗包括电子侦察、电子进攻、电子防御。"}, {"q": "隐形飞机的隐身性能主要体现在（　）", "options": ["降低雷达散射截面", "提高飞行速度", "增加载弹量", "增大航程"], "answer": 0, "explain": "隐形飞机主要通过外形设计和吸波材料降低雷达散射截面。"}, {"q": "军事航天技术的基础是（　）", "options": ["运载火箭技术", "导弹技术", "飞机技术", "潜艇技术"], "answer": 0, "explain": "运载火箭技术是军事航天技术的基础。"}, {"q": "信息化战争条件下，信息优势已成为（　）", "options": ["制胜的关键", "次要因素", "可有可无", "无关紧要"], "answer": 0, "explain": "信息优势已成为信息化战争制胜的关键。"}, {"q": "军事高技术的核心是（　）", "options": ["信息技术", "生物技术", "新材料技术", "新能源技术"], "answer": 0, "explain": "信息技术是军事高技术的核心。"}, {"q": "信息化战争的基本形态是（　）", "options": ["体系对抗", "单兵对抗", "阵地对抗", "消耗对抗"], "answer": 0, "explain": "信息化战争的基本形态是体系与体系的对抗。"}, {"q": "信息化战争的制胜关键是（　）", "options": ["信息优势", "兵力优势", "火力优势", "地形优势"], "answer": 0, "explain": "信息优势是信息化战争的制胜关键。"}, {"q": "海湾战争被认为是（　）的雏形", "options": ["信息化战争", "机械化战争", "冷兵器战争", "核战争"], "answer": 0, "explain": "1991年海湾战争被认为是信息化战争的雏形。"}, {"q": "信息化战争的主要作战样式不包括（　）", "options": ["信息战、网络战、心理战", "阵地战、堑壕战", "精确打击、联合作战", "太空战、电磁战"], "answer": 1, "explain": "阵地战、堑壕战属于传统作战样式，不属于信息化战争主要样式。"}, {"q": "联合作战的核心是（　）", "options": ["诸军兵种协同作战", "单一军种作战", "陆海空各自为战", "后勤保障"], "answer": 0, "explain": "联合作战的核心是诸军兵种协同作战。"}, {"q": "信息化战争中，战场空间扩展到（　）", "options": ["陆、海、空、天、电、网多维空间", "仅陆地", "仅海上", "仅空中"], "answer": 0, "explain": "信息化战争战场空间扩展到陆、海、空、天、电、网等多维空间。"}, {"q": "网络战的主要目的是（　）", "options": ["破坏敌方信息系统", "消灭敌方人员", "占领敌方领土", "摧毁敌方经济"], "answer": 0, "explain": "网络战主要目的是破坏、瘫痪敌方信息系统。"}, {"q": "心理战的作用是（　）", "options": ["瓦解敌军士气", "摧毁敌方装备", "占领敌方城市", "切断敌方补给"], "answer": 0, "explain": "心理战通过舆论宣传等手段瓦解敌军士气。"}, {"q": "信息化战争的显著特征是（　）", "options": ["精确化、透明化、快速化", "大规模杀伤", "持久消耗", "人海战术"], "answer": 0, "explain": "信息化战争具有精确化、透明化、快速化等特征。"}, {"q": "打赢信息化战争，我军要推进（　）", "options": ["机械化与信息化复合发展", "单纯机械化", "单纯信息化", "放弃机械化"], "answer": 0, "explain": "我军要推进机械化与信息化复合发展。"}, {"q": "信息化条件下，作战节奏明显（　）", "options": ["加快", "减慢", "不变", "停滞"], "answer": 0, "explain": "信息化条件下作战节奏明显加快。"}, {"q": "信息战的核心要素是（　）", "options": ["信息获取、信息传递、信息处理", "兵力调动、火力打击", "后勤补给、医疗保障", "阵地构筑、工事修建"], "answer": 0, "explain": "信息战核心要素包括信息获取、传递和处理。"}, {"q": "信息化战争中，'发现即摧毁'体现了（　）", "options": ["精确打击能力", "人海战术", "阵地防御", "消耗战"], "answer": 0, "explain": "'发现即摧毁'体现了信息化战争精确打击能力。"}, {"q": "现代战争的重心已转向（　）", "options": ["信息战", "消耗战", "阵地战", "游击战"], "answer": 0, "explain": "现代战争重心已转向信息战。"}, {"q": "信息化战争对军人素质的要求是（　）", "options": ["高素质复合型人才", "单一技能人才", "体力劳动者", "普通工人"], "answer": 0, "explain": "信息化战争需要高素质复合型军事人才。"}, {"q": "未来战争的发展趋势是（　）", "options": ["智能化战争", "冷兵器战争", "火器战争", "骑兵战争"], "answer": 0, "explain": "未来战争正向智能化战争方向发展。"}, {"q": "信息化战争的物质基础是（　）", "options": ["信息化武器装备", "传统武器装备", "人力", "资源"], "answer": 0, "explain": "信息化武器装备是信息化战争的物质基础。"}, {"q": "联合作战的指挥体制是（　）", "options": ["联合指挥", "分散指挥", "各自指挥", "混乱指挥"], "answer": 0, "explain": "联合作战实行联合指挥体制。"}, {"q": "信息化战争中，'制信息权'是（　）", "options": ["夺取战场主动权的关键", "可有可无", "次要因素", "无关因素"], "answer": 0, "explain": "制信息权是夺取战场主动权的关键。"}, {"q": "我军信息化建设的战略目标是（　）", "options": ["建设信息化军队、打赢信息化战争", "建设机械化军队", "扩大军队规模", "增加军费开支"], "answer": 0, "explain": "我军信息化建设目标是建设信息化军队、打赢信息化战争。"}];
+
+var selected = {};  // 记录每题的选中答案
+var quizQuestions = [];
+
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
+function startQuiz() {
+  quizQuestions = shuffle(QUESTIONS).slice(0, 10);
+  selected = {};
+  document.getElementById('startPage').classList.add('hidden');
+  document.getElementById('quizPage').classList.remove('hidden');
+  renderQuestions();
+}
+
+function renderQuestions() {
+  var html = '';
+  for (var i = 0; i < quizQuestions.length; i++) {
+    var q = quizQuestions[i];
+    html += '<div class="card">';
+    html += '<div class="q-title"><span class="q-num">' + (i+1) + '.</span> ' + q.q + '</div>';
+    for (var j = 0; j < q.options.length; j++) {
+      html += '<label class="option" id="opt_' + i + '_' + j + '" onclick="selectOption(' + i + ',' + j + ')">';
+      html += '<input type="radio" name="q' + i + '" style="display:none;"> ';
+      html += String.fromCharCode(65 + j) + '. ' + q.options[j];
+      html += '</label>';
+    }
+    html += '</div>';
+  }
+  document.getElementById('questions').innerHTML = html;
+}
+
+function selectOption(qIdx, optIdx) {
+  selected[qIdx] = optIdx;
+  for (var j = 0; j < quizQuestions[qIdx].options.length; j++) {
+    var el = document.getElementById('opt_' + qIdx + '_' + j);
+    if (el) el.classList.remove('selected');
+  }
+  var sel = document.getElementById('opt_' + qIdx + '_' + optIdx);
+  if (sel) sel.classList.add('selected');
+}
+
+function submitQuiz() {
+  var answered = Object.keys(selected).length;
+  if (answered < 10) {
+    alert('还有 ' + (10 - answered) + ' 题未作答，请完成后再提交！');
+    return;
+  }
+  var score = 0;
+  var resultHtml = '';
+  for (var i = 0; i < quizQuestions.length; i++) {
+    var q = quizQuestions[i];
+    var userAns = selected[i];
+    var correct = (userAns === q.answer);
+    if (correct) score++;
+    resultHtml += '<div class="result-item">';
+    resultHtml += '<div class="result-q">' + (i+1) + '. ' + q.q + '</div>';
+    resultHtml += '<div class="result-ans">你的答案：' + (userAns !== undefined ? String.fromCharCode(65 + userAns) + '. ' + q.options[userAns] : '未作答') + '</div>';
+    resultHtml += '<div class="result-ans">正确答案：' + String.fromCharCode(65 + q.answer) + '. ' + q.options[q.answer] + '</div>';
+    resultHtml += '<div class="result-exp">解析：' + q.explain + '</div>';
+    resultHtml += '</div>';
+  }
+  document.getElementById('quizPage').classList.add('hidden');
+  document.getElementById('resultPage').classList.remove('hidden');
+  document.getElementById('scoreNum').textContent = score + ' / 10';
+  document.getElementById('scoreText').textContent = score >= 8 ? '优秀！' : (score >= 6 ? '合格，继续加油！' : '还需努力，多复习军事理论！');
+  document.getElementById('resultList').innerHTML = resultHtml;
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
